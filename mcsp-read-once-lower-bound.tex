@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue,pdfauthor={Alex Brezas},pdftitle={Tight Read-Once Nondeterministic Lower Bounds for MCSP via Expander Spaces}]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\MCSP}{\operatorname{MCSP}}
+\newcommand{\NN}{\operatorname{1\text{-}NBP}}
+\title{\vspace{-1.4em}Tight Read-Once Nondeterministic Lower Bounds for MCSP via Expander Spaces}
+\author{Alex Brezas}
+\date{December 18, 2026}
+\begin{document}
+\maketitle
+\vspace{-1em}
+\begin{abstract}
+Let $N=2^n$ and let $\MCSP_s$ decide whether an $N$-bit truth table has Boolean circuit size at most $s$. We give a proof of a matching $2^{\Theta(s\log s)}$ size bound for syntactically read-once nondeterministic branching programs, uniformly for $n\le s\le cN/n$ with a sufficiently small absolute constant $c>0$. The key is a linear space of easy truth tables defined by the vertex bits and edge parities of an expander. Its dimension nearly saturates circuit counting, while every balanced coordinate partition has a strictly larger sum of projection ranks. This forces exponentially many accepting rectangles. The result addresses the larger-threshold direction raised by Glinskih and Riazanov (2022); priority remains to be independently checked.
+\end{abstract}
+
+\section{Statement and model}
+A circuit uses arbitrary two-input Boolean gates (the full basis $B_2$); only noninput gates count toward its size. Constants are allowed. Write $E_s\subseteq\F^N$ for the truth tables computed by circuits of size at most $s$, and set $\MCSP_s=\mathbf 1_{E_s}$.
+
+A syntactically read-once nondeterministic branching program (1-NBP) is a directed acyclic graph with a source and accepting and rejecting sinks. A query node examines one truth-table bit; a guessing node chooses a successor nondeterministically. Every source-to-sink path queries each variable at most once, even without reference to a particular input. An input is accepted when some consistent path reaches the accepting sink. We count query nodes; the lower bound thus also holds when all nodes are counted.
+
+\begin{theorem}[Main result]
+\label{thm:main}
+There exists an absolute $c>0$ such that, for all sufficiently large $n$ and every integer $n\le s\le c2^n/n$,
+\[
+  \min\{\text{size of a 1-NBP computing }\MCSP_s\}
+       =2^{\Theta(s\log s)}.
+\]
+The constants in the exponent are absolute. In particular, if $s=\lfloor\alpha N/n\rfloor$ for any fixed $0<\alpha<c$, the size is $2^{\Theta(N)}$.
+\end{theorem}
+
+Glinskih and Riazanov \cite{GR} established a tight $2^{\Theta(n\log n)}$ bound at a linear threshold ($s=n-1$ on their parameterized family). Their presentation explicitly asks for tight bounds at higher thresholds \cite{GRposter}. Theorem~\ref{thm:main} covers a much wider range, including exponential thresholds. Previously known strong co-nondeterministic bounds \cite{CHMY} address the opposite acceptance convention.
+
+\newpage
+\setlength{\parskip}{1pt}
+\section{Counting and a large space of easy tables}
+\begin{lemma}[Circuit counting]
+\label{lem:count}
+With logarithms base two, for $s\ge n$,
+\[
+  \log |E_s|\le s\log s+O(s).
+\]
+\end{lemma}
+\begin{proof}
+Delete gates not reaching the output. For $t\ge1$ remaining gates, there are at most $(n+t+2)[16(n+t+2)^2]^t$ labeled ordered descriptions, counting both input slots of each gate and its truth table. Each rooted ordered circuit with all gates reaching its output has $t!$ distinct labelings: an automorphism preserving the output and the ordered predecessors fixes every reachable gate. Divide by $t!$. Using $n+t+2\le 2s+2$, Stirling's bound and summing over $t\le s$ gives $s\log s+O(s)$ in the logarithm. The zero-gate cases add at most $n+2$ functions.
+\end{proof}
+
+\begin{lemma}[Near-optimal lookup]
+\label{lem:lookup}
+An arbitrary bit array of length $M$ can be accessed by its binary index using at most $(1+o(1))M/\log M$ gates as $M\to\infty$.
+\end{lemma}
+\begin{proof}
+For $M=2^k$ this is Lupanov's synthesis theorem over $B_2$ \cite{Lup,Cook}. For general $M$, decompose $[0,M)$ into aligned dyadic intervals from the binary expansion of $M$. Use one lookup circuit per interval and select its output using the interval's prefix. Intervals of length below $M/(\log M)^3$ have total length $O(M/(\log M)^3)$ and can be implemented by direct lookup with $O(\log M)$ gates per entry. For the other intervals, their logarithmic lengths equal $(1-o(1))\log M$ uniformly. Lupanov's bound, summed over these intervals, is at most $(1+o(1))M/\log M$. Prefix tests and selection add only $O((\log M)^2)$ gates.
+\end{proof}
+
+\paragraph{The expander.}
+Use a constant-degree bipartite multigraph $G=(U,V,E)$ with $|U|=|V|=M=q^2$ for an integer $q$, degree $d=16$, and a fixed edge expansion $h>0$:
+\[
+  |\partial S|\ge h\min(|S|,2M-|S|)\qquad(S\subseteq U\cup V).
+\]
+Such graphs with efficient neighbor indexing exist for every $q$: take the eight-regular Margulis--Gabber--Galil graph on $\mathbb Z_q^2$, make it lazy with eight loop labels, and take its bipartite double cover \cite[Section 8]{HLW}. The normalized second-largest eigenvalue is bounded away from one (laziness makes the underlying spectrum nonnegative). The spectral gap gives the displayed edge expansion. The neighbor associated with a label is obtained by modular additions and subtractions on $O(\log M)$ bits, with circuit size polynomial in $\log M$. Parallel edges are counted with multiplicity.
+
+\paragraph{Encoding.}
+Let $K=2M$ and assign a message bit $a_v\in\F$ to each vertex $v$. Define a linear encoding $L:\F^K\to\F^B$, where $B=K+dM$, by
+\[
+  L(a)_v=a_v,\qquad L(a)_{uv}=a_u+a_v
+\]
+for each vertex and each labeled edge. Vertex coordinates make $L$ injective. To obtain an $N$-bit truth table, assume $B\le N$ and put $k=\lceil\log B\rceil$. Use the low $k$ bits of the original $n$-bit input as an integer $z$ and return base coordinate $z\bmod B$. This repeats each base coordinate between $N/2^k$ and $2N/2^k$ times. Let $C\subseteq\F^N$ be the resulting image, of dimension $K$.
+
+\begin{lemma}[Cheap evaluation]
+\label{lem:cheap}
+Every $f\in C$ has circuit size at most $(1+o(1))K/\log K$.
+\end{lemma}
+\begin{proof}
+Store the two independent $M$-bit message arrays at $U$ and $V$ using Lemma~\ref{lem:lookup}. At a base vertex coordinate, query the corresponding side and select its value; at an edge coordinate, query the left vertex and its labeled right neighbor and XOR the answers. Each array is accessed by a single lookup circuit: its input address is calculated from the original index. The reduction modulo $B$ uses at most one subtraction. Division by the fixed integers $q$ and $d$, modular neighbor computation and address selection use $\operatorname{poly}(\log K)$ gates, because only the low $k=O(\log K)$ input bits are used. The two lookup sizes sum to $(1+o(1))2M/\log M=(1+o(1))K/\log K$.
+\end{proof}
+
+\section{Every balanced cut has excess rank}
+For any coordinate set $I$, write $r_I=\dim \pi_I(C)$, where $\pi_I$ restricts a table to those coordinates. A partition $I\sqcup J=[N]$ is balanced if both parts have at least $N/3$ coordinates.
+
+\begin{lemma}[Rank excess]
+\label{lem:rank}
+There exists an absolute $\kappa>0$ such that for every balanced partition
+\[
+   r_I+r_J\ge(1+\kappa)K.
+\]
+\end{lemma}
+\begin{proof}
+Each base coordinate occurs at most $2N/B$ times, so each part contains copies of at least $B/6$ distinct base coordinates. Assign each base coordinate to one side that contains a copy, distributing the shared coordinates so that both assigned sets have at least $\lfloor B/6\rfloor$ elements. This is possible since the two observed sets cover all $B$ base coordinates and each already has at least $B/6$ elements. It suffices to prove the inequality for the assigned base partition $I_0,J_0$, since including additional rows cannot decrease rank.
+
+Every base coordinate is a linear form in the message: either $e_v$ or $e_u+e_v$. Its support has size at most two, and each message bit appears in at most $d+1$ base forms. Greedily selecting disjoint supports shows that any $m$ base forms have rank at least $m/(2(d+1))$. In particular both assigned sets have rank at least $\beta K$ for a fixed $\beta>0$ (for example $\beta=1/40$ for large $K$).
+
+Let $S$ be the vertices whose individual vertex coordinate belongs to $I_0$. The respective spans already contain $|S|$ and $K-|S|$ independent vertex forms. If $|S|\le\beta K/2$, the two ranks sum to at least $\beta K+K-|S|\ge(1+\beta/2)K$. The case $K-|S|\le\beta K/2$ is symmetric.
+
+Otherwise the expander has at least $h\beta K/2$ edges between $S$ and its complement. At least half of these edge forms lie on the same side, say $I_0$. For every such edge $uv$ with $u\in S$ and $v\notin S$, the side $I_0$ contains $e_u$ and $e_u+e_v$ in its span, hence also $e_v$. Since each vertex is incident to at most $d$ edges, this supplies at least $h\beta K/(4d)$ distinct extra independent vertex forms. The case where the edges lie in $J_0$ is identical. Taking $\kappa=\min(\beta/2,h\beta/(4d))$ proves the claim.
+\end{proof}
+
+\section{From rank to nondeterministic size}
+Choose a constant $\eta>0$ sufficiently small that $(1+\kappa)(1-\eta)>1$. Set
+\[
+  q=\left\lfloor\sqrt{(1-\eta)s\log s/2}\right\rfloor,
+  \qquad K=2q^2=(1-\eta+o(1))s\log s.
+\]
+By reducing the absolute constant $c$ in Theorem~\ref{thm:main}, we have $B=(1+d/2)K\le N$ and $\log |E_s|\le N/6$ throughout the stated range for large $n$. Lemma~\ref{lem:cheap} ensures $C\subseteq E_s$: the cost is $(1-\eta+o(1))s$. All error terms vanish uniformly since $s\ge n\to\infty$.
+
+\begin{lemma}[Small accepting rectangles]
+\label{lem:rect}
+Let $R=A\times D\subseteq E_s$ be a rectangle over any balanced partition $I,J$; that is, bits in $I$ and $J$ range independently over $A$ and $D$. Then
+\[
+     \Pr_{x\sim\mathrm{Unif}(C)}[x\in R]\le 2^{-\Omega(s\log s)}.
+\]
+\end{lemma}
+\begin{proof}
+Let $p=|C\cap R|/2^K$. The fibers of $\pi_I:C\to\pi_I(C)$ have exactly $2^{K-r_I}$ elements. Consequently $|A|\ge p2^{r_I}$, and likewise $|D|\ge p2^{r_J}$. Thus
+\[
+   p^2 2^{(1+\kappa)K}\le p^2 2^{r_I+r_J}
+   \le |A|\,|D|=|R|\le |E_s|.
+\]
+By Lemma~\ref{lem:count} and our choice of $\eta$, $(1+\kappa)K-\log|E_s|=\Omega(s\log s)$. Taking square roots proves the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $P$ be any 1-NBP computing $\MCSP_s$. Every accepting path querying $t$ bits accepts an entire subcube of cardinality $2^{N-t}$, which must be contained in $E_s$. Hence $t\ge N-\log |E_s|\ge 5N/6$.
+
+For each accepting path choose the query node $v$ just after its first $N/2$ queries. Let $I_v$ be the union of variables queried along source-to-$v$ prefixes (excluding the query at $v$), and let $J_v$ be its complement. Syntactic read-once implies that no $v$-to-accepting-sink suffix queries a variable in $I_v$: concatenation with a prefix querying that variable would otherwise repeat it. The inputs admitting a consistent accepting path through $v$ therefore form a rectangle across $I_v,J_v$. Its prefix condition depends only on $I_v$, and its suffix condition only on $J_v$. It is entirely contained in $E_s$.
+
+The chosen witness path uses $N/2$ prefix queries and at least $N/3$ suffix queries, so its node's partition is balanced. Taking all query nodes with such a witness covers $E_s$, in particular $C$, by at most as many balanced accepting rectangles as there are query nodes. Lemma~\ref{lem:rect} and the union bound force at least $2^{\Omega(s\log s)}$ nodes.
+
+For the upper bound, build a deterministic trie of the truth tables in $E_s$ (or nondeterministically choose one and check all its bits). This takes at most $O(N|E_s|)$ nodes and reads each bit at most once on a path. Lemma~\ref{lem:count} and $s\ge n$ give $2^{O(s\log s)}$.
+\end{proof}
+
+\paragraph{Scope and novelty.}
+The known ingredients are expander graphs, optimal Boolean synthesis, circuit counting and the rectangle representation at a read-once cut. The candidate contribution is their combination: an entropy-efficient linear family of easy truth tables whose projection ranks have a uniform excess across \emph{arbitrary} balanced partitions. The result concerns syntactically read-once programs and a small constant fraction of the Shannon size threshold; it makes no claim for unrestricted branching programs, general circuits, or thresholds near the maximum where MCSP may become constant. Independent mathematical and bibliographic review is needed before asserting priority.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{GR} L. Glinskih and A. Riazanov. MCSP is Hard for Read-Once Nondeterministic Branching Programs. \emph{LATIN 2022}, LNCS 13568, pp. 626--640, 2022. \href{https://doi.org/10.1007/978-3-031-20624-5_38}{doi:10.1007/978-3-031-20624-5\_38}.
+\bibitem{GRposter} L. Glinskih and A. Riazanov. \emph{MCSP is Hard for Read-Once Nondeterministic Branching Programs}, research poster, Future Work. \url{https://lglinskih.com/talks/swiss_winter_school.pdf}.
+\bibitem{CHMY} M. Cheraghchi, S. Hirahara, D. Myrisiotis and Y. Yoshida. One-Tape Turing Machine and Branching Program Lower Bounds for MCSP. \emph{STACS 2021}, LIPIcs 187, 23:1--23:19. \href{https://doi.org/10.4230/LIPIcs.STACS.2021.23}{doi:10.4230/LIPIcs.STACS.2021.23}.
+\bibitem{Lup} O. B. Lupanov. On a method of circuit design. \emph{Izvestiya Vysshikh Uchebnykh Zavedenii, Radiofizika}, 1(1):120--140, 1958.
+\bibitem{Cook} S. A. Cook. Boolean circuit complexity (Shannon), lecture slides, including the $B_2$ formulation of Lupanov synthesis. \url{https://www.fields.utoronto.ca/programs/scientific/99-00/crm-fields/cook.pdf}.
+\bibitem{HLW} S. Hoory, N. Linial and A. Wigderson. Expander graphs and their applications. \emph{Bull. Amer. Math. Soc.}, 43:439--561, 2006. \href{https://doi.org/10.1090/S0273-0979-06-01126-8}{doi:10.1090/S0273-0979-06-01126-8}.
+\end{thebibliography}
+\end{document}
